@@ -1,8 +1,11 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+
+import java.time.LocalDateTime;
 
 /** Roles: STUDENT, ALUMNI, ADMIN. Alumni stay hidden until an admin verifies them. */
 @Entity
@@ -34,6 +37,9 @@ public class User {
     private String department;
     private String year;
 
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
     public enum Role { STUDENT, ALUMNI, ADMIN }
 
     public User() {}
@@ -46,6 +52,7 @@ public class User {
     public void setName(String name) { this.name = name; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    @JsonIgnore
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public Role getRole() { return role; }
@@ -56,4 +63,5 @@ public class User {
     public void setDepartment(String department) { this.department = department; }
     public String getYear() { return year; }
     public void setYear(String year) { this.year = year; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

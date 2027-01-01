@@ -1,5 +1,7 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -12,7 +14,7 @@ public class JobPosting {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "alumni_id")
     private User alumni;
 
@@ -26,7 +28,7 @@ public class JobPosting {
     @Column(length = 2000)
     private String description;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "job_skills", joinColumns = @JoinColumn(name = "job_id"))
     @Column(name = "skill")
     private java.util.List<String> skills = new java.util.ArrayList<>();
@@ -37,8 +39,12 @@ public class JobPosting {
     public enum Type { REFERRAL, INTERNSHIP, FULLTIME }
 
     public Long getId() { return id; }
-    public User getAlumni() { return alumni; }
+    @JsonIgnore public User getAlumni() { return alumni; }
     public void setAlumni(User alumni) { this.alumni = alumni; }
+
+    @JsonProperty("alumniId") public Long getAlumniId() { return alumni == null ? null : alumni.getId(); }
+    @JsonProperty("alumniName") public String getAlumniName() { return alumni == null ? null : alumni.getName(); }
+
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getCompany() { return company; }

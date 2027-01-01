@@ -1,5 +1,7 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -16,7 +18,7 @@ public class AlumniProfile {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
@@ -31,12 +33,12 @@ public class AlumniProfile {
     @Column(length = 1000)
     private String bio;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "alumni_skills", joinColumns = @JoinColumn(name = "profile_id"))
     @Column(name = "skill")
     private java.util.List<String> skills = new java.util.ArrayList<>();
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "alumni_mentor_topics", joinColumns = @JoinColumn(name = "profile_id"))
     @Column(name = "topic")
     private java.util.List<String> mentorTopics = new java.util.ArrayList<>();
@@ -45,8 +47,16 @@ public class AlumniProfile {
     private LocalDate createdAt = LocalDate.now();
 
     public Long getId() { return id; }
+    @JsonIgnore
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
+    /* flattened user info for JSON consumers (frontend) */
+    @JsonProperty("userId") public Long getUserId() { return user == null ? null : user.getId(); }
+    @JsonProperty("userName") public String getUserName() { return user == null ? null : user.getName(); }
+    @JsonProperty("userEmail") public String getUserEmail() { return user == null ? null : user.getEmail(); }
+    @JsonProperty("userVerified") public boolean isUserVerified() { return user != null && user.isVerified(); }
+
     public Integer getGraduationYear() { return graduationYear; }
     public void setGraduationYear(Integer graduationYear) { this.graduationYear = graduationYear; }
     public String getDepartment() { return department; }

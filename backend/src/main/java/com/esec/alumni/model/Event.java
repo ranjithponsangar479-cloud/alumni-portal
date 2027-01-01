@@ -1,10 +1,13 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Types: REUNION, WEBINAR, MEETUP, FUNDRAISER. Created by admins. */
 @Entity
@@ -36,7 +39,7 @@ public class Event {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Rsvp> rsvps = new ArrayList<>();
 
     public enum Type { REUNION, WEBINAR, MEETUP, FUNDRAISER }
@@ -59,5 +62,20 @@ public class Event {
     public Long getTargetAmount() { return targetAmount; }
     public void setTargetAmount(Long targetAmount) { this.targetAmount = targetAmount; }
     public LocalDateTime getCreatedAt() { return createdAt; }
-    public List<Rsvp> getRsvps() { return rsvps; }
+    @JsonIgnore public List<Rsvp> getRsvps() { return rsvps; }
+    public void setRsvps(List<Rsvp> rsvps) { this.rsvps = rsvps; }
+
+    /** flattened RSVP list (name/email/time) for JSON consumers */
+    @JsonProperty("rsvpList")
+    public List<Map<String, Object>> getRsvpList() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Rsvp r : rsvps) {
+            out.add(Map.of(
+                    "userId", r.getUser() == null ? -1L : r.getUser().getId(),
+                    "name", r.getUser() == null ? "" : r.getUser().getName(),
+                    "email", r.getUser() == null || r.getUser().getEmail() == null ? "" : r.getUser().getEmail(),
+                    "at", r.getCreatedAt() == null ? "" : r.getCreatedAt().toString()));
+        }
+        return out;
+    }
 }

@@ -1,5 +1,7 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -13,11 +15,11 @@ public class Rsvp {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "event_id")
     private Event event;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "user_id")
     private User user;
 
@@ -25,9 +27,15 @@ public class Rsvp {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }
-    public Event getEvent() { return event; }
+    @JsonIgnore public Event getEvent() { return event; }
     public void setEvent(Event event) { this.event = event; }
-    public User getUser() { return user; }
+    @JsonIgnore public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
+    @JsonProperty("eventId") public Long getEventId() { return event == null ? null : event.getId(); }
+    @JsonProperty("userId") public Long getUserId() { return user == null ? null : user.getId(); }
+    @JsonProperty("userName") public String getUserName() { return user == null ? null : user.getName(); }
+    @JsonProperty("userEmail") public String getUserEmail() { return user == null ? null : user.getEmail(); }
+
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

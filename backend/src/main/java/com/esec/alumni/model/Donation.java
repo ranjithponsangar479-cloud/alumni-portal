@@ -1,5 +1,6 @@
 package com.esec.alumni.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -12,7 +13,7 @@ public class Donation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "event_id")
     private Event event;
 
@@ -29,7 +30,7 @@ public class Donation {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     public Long getId() { return id; }
-    public Event getEvent() { return event; }
+    @JsonIgnore public Event getEvent() { return event; }
     public void setEvent(Event event) { this.event = event; }
     public String getDonorName() { return donorName; }
     public void setDonorName(String donorName) { this.donorName = donorName; }
