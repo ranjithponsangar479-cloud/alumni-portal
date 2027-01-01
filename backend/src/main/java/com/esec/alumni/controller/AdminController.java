@@ -41,7 +41,8 @@ public class AdminController {
                             "department", p != null && p.getDepartment() != null ? p.getDepartment() : "",
                             "company", p != null && p.getCompany() != null ? p.getCompany() : "",
                             "jobRole", p != null && p.getJobRole() != null ? p.getJobRole() : "",
-                            "city", p != null && p.getCity() != null ? p.getCity() : "");
+                            "city", p != null && p.getCity() != null ? p.getCity() : "",
+                            "createdAt", u.getCreatedAt() == null ? "" : u.getCreatedAt().toString());
                 }).toList();
     }
 

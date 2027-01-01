@@ -67,6 +67,15 @@ cd backend
 
 H2 in-memory DB needs zero config. For MySQL/PostgreSQL, swap the datasource properties in `application.properties` (commented examples included) and add the driver dependency.
 
+### Option C — Hybrid mode (frontend auto-connects to the API) ⚡
+
+The frontend **automatically detects a running backend**. On load it probes the API (default `http://localhost:8080`; override with `?api=http://host:port` in the URL):
+
+- **Backend running** → the navbar shows a green **`✓ Live API`** badge. Every login, registration, mentorship request, verification, RSVP, donation, job post, profile edit and CSV import goes through the real REST API and database (H2/MySQL/PostgreSQL).
+- **No backend** → it silently falls back to **Demo mode** (browser localStorage) — the demo chip in the navbar is clickable to retry the connection. The GitHub Pages link therefore always works, and the same page becomes a full-stack app the moment you start the backend.
+
+Browsers treat `http://localhost` as a trustworthy origin, so the API calls work even when the page itself is served from `https://…github.io`.
+
 ## 🔌 REST API endpoints
 
 | Method | Endpoint | Purpose |
@@ -76,6 +85,7 @@ H2 in-memory DB needs zero config. For MySQL/PostgreSQL, swap the datasource pro
 | `GET` | `/api/alumni?q=&batch=&dept=&company=&city=` | **Directory search** — verified alumni only |
 | `GET` | `/api/alumni/{id}` | Alumni profile |
 | `POST` | `/api/mentorship` | Student sends mentorship request |
+| `GET` | `/api/mentorship` | All requests (admin / hybrid frontend sync) |
 | `GET` | `/api/mentorship/student/{id}` · `/api/mentorship/alumni/{id}` | My requests / incoming requests |
 | `PUT` | `/api/mentorship/{id}/accept` · `/complete` · `/reject` | Lifecycle transitions |
 | `GET` | `/api/jobs?type=` | Referral board (filter by type) |
@@ -85,6 +95,7 @@ H2 in-memory DB needs zero config. For MySQL/PostgreSQL, swap the datasource pro
 | `POST` | `/api/events` · `DELETE /api/events/{id}` | Admin event management |
 | `POST` | `/api/events/{id}/rsvp?userId=` | Toggle RSVP |
 | `POST` | `/api/events/{id}/donate` | Donate to a fundraiser |
+| `PUT` | `/api/profiles/{userId}` | Save profile edits (students + alumni) |
 | `GET` | `/api/admin/pending` | Pending alumni verifications |
 | `PUT` | `/api/admin/verify/{id}` | Approve alumnus → appears in directory |
 | `POST` | `/api/admin/import` | **Bulk CSV import** of legacy records (queued as pending) |
@@ -119,6 +130,8 @@ This build keeps auth simple for the hackathon MVP. For production:
 5. Login as that **Alumni** → **Accept** the request → status becomes ACCEPTED
 6. As Student: **Jobs** → **Apply** to a referral · As anyone: **Events** → RSVP + **Donate**
 7. Admin → **Overview** → live analytics update after every action above
+
+**Full-stack demo:** start the backend (`mvn spring-boot:run`), reload the page — the badge turns **✓ Live API** and every action above hits the real database.
 
 ## 📱 UI highlights
 
